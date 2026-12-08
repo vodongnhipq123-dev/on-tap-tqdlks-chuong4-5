@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ôn Tập Trắc Nghiệm - Chương 4 & 5</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #15803d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 720px;
+            margin: 0 auto 10px auto;
+        }
+
+        h1 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stats {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .stats span.score-good { color: var(--correct-text); }
+        .stats span.score-bad { color: var(--wrong-text); }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            max-width: 720px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        select {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        button.btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        button.btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        button.btn-outline:active {
+            background: #f1f5f9;
+        }
+
+        .progress-bar-wrap {
+            max-width: 720px;
+            margin: 10px auto 0 auto;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        main {
+            max-width: 720px;
+            margin: 16px auto 80px auto;
+            padding: 0 12px;
+        }
+
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .q-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .q-text {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--text);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.4;
+            color: var(--text);
+            transition: all 0.15s;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text) !important;
+            font-weight: 600;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.is-correct { color: var(--correct-text); }
+        .feedback.is-wrong { color: var(--wrong-text); }
+
+        .summary-banner {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .summary-banner.show {
+            display: block;
+        }
+
+        .summary-banner h2 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+        }
+
+        .summary-banner p {
+            margin: 0 0 14px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <h1>TQDL & KS · Chương 4 & 5</h1>
+        <div class="stats">
+            Đã làm: <span id="stat-done">0</span>/<span id="stat-total">0</span> ·
+            Đúng: <span id="stat-correct" class="score-good">0</span> ·
+            Sai: <span id="stat-wrong" class="score-bad">0</span>
+        </div>
+    </div>
+    <div class="controls">
+        <select id="chapter-filter" onchange="initQuiz()">
+            <option value="all">Tất cả (Câu 337 – 440 · 104 câu)</option>
+            <option value="ch4">Chương 4: Cơ cấu & Bộ phận (Câu 337 – 392)</option>
+            <option value="ch5">Chương 5: Xu hướng & Kỷ nguyên số (Câu 393 – 440)</option>
+        </select>
+        <button class="btn-primary" onclick="shuffleAndRestart()">🔀 Trộn câu hỏi</button>
+        <button class="btn-outline" id="btn-retry-wrong" onclick="retryWrong()" style="display:none;">🔁 Làm lại câu sai</button>
+    </div>
+    <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+</header>
+
+<main>
+    <div class="summary-banner" id="summary-banner">
+        <h2>🎉 Hoàn thành lượt ôn tập!</h2>
+        <p id="summary-text"></p>
+        <button class="btn-primary" onclick="shuffleAndRestart()">Làm lại từ đầu (Trộn câu)</button>
+        <button class="btn-outline" id="banner-retry-wrong" onclick="retryWrong()" style="margin-left:8px; display:none;">Ôn lại các câu sai</button>
+    </div>
+    <div id="quiz-container"></div>
+</main>
+
+<script>
+    const RAW_DATA = [{"q": "Câu 337: Theo Chương 4, tiêu chuẩn phục vụ của bộ phận F&B gồm:", "options": ["A. Nhanh nhất có thể, không cần đúng quy trình", "B. Giá rẻ nhất thị trường", "C. Phục vụ nhiều món nhất có thể", "D. Đúng quy trình, đúng thời gian, đúng món, đúng nhiệt độ, đúng tiêu chuẩn vệ sinh"], "ans": 3}, {"q": "Câu 338: Theo Chương 4, kiểm soát chi phí là chức năng thuộc phòng nào?", "options": ["A. Phòng Mua hàng", "B. Phòng Nhân sự", "C. Phòng Tài chính", "D. Bộ phận CNTT"], "ans": 2}, {"q": "Câu 339: Năng lực nào sau đây là yêu cầu đối với Tổng Giám đốc theo Chương 4?", "options": ["A. Kỹ năng sửa chữa điện, nước", "B. Kỹ năng pha chế và trang trí món ăn", "C. Kỹ năng làm giường và vệ sinh phòng", "D. Kỹ năng lãnh đạo, quản trị tài chính và xử lý khủng hoảng"], "ans": 3}, {"q": "Câu 340: Khách mất đồ trong phòng và nghi ngờ nhân viên. Phối hợp đúng nhất giữa các bộ phận là:", "options": ["A. Lễ tân ghi nhận và trấn an; An ninh chủ trì kiểm tra camera, kiểm soát ra vào; Buồng phòng kiểm tra Lost & Found và lịch sử ra vào phòng; báo quản lý và phản hồi khách", "B. Chỉ ghi nhận và không xử lý thêm", "C. Khẳng định với khách rằng nhân viên không bao giờ lấy đồ", "D. Lễ tân tự khám xét nhân viên buồng phòng"], "ans": 0}, {"q": "Câu 341: Sắp xếp đúng quy trình phục vụ của Lễ tân: (1) Check in; (2) Reservation; (3) Thanh toán; (4) Đón khách; (5) Check out; (6) Chuẩn bị hồ sơ.", "options": ["A. 2 – 6 – 4 – 1 – 3 – 5", "B. 2 – 6 – 4 – 1 – 5 – 3", "C. 2 – 4 – 6 – 1 – 5 – 3", "D. 6 – 2 – 4 – 1 – 5 – 3"], "ans": 1}, {"q": "Câu 342: Khách báo máy lạnh hỏng lúc 22 giờ. Các bộ phận cần phối hợp chính là:", "options": ["A. Sales & Marketing và Nhân sự", "B. Nhân sự, Tài chính và Mua hàng", "C. Bếp và Nhà hàng", "D. Lễ tân, Kỹ thuật và Buồng phòng (nếu cần đổi phòng)"], "ans": 3}, {"q": "Câu 343: Theo Chương 4, PCCC là chức năng được nêu ở những bộ phận nào?", "options": ["A. Bộ phận Lễ tân và Buồng phòng", "B. Phòng Nhân sự và Tài chính", "C. Bộ phận Bếp và Nhà hàng", "D. Phòng Kỹ thuật và Bộ phận An ninh"], "ans": 3}, {"q": "Câu 344: Theo Chương 4, “AI” được liệt kê trong chức năng của bộ phận nào?", "options": ["A. Công nghệ thông tin (IT)", "B. Sales & Marketing", "C. Ban Giám đốc", "D. Phòng Nhân sự"], "ans": 0}, {"q": "Câu 345: Thứ tự đúng trong quy trình phục vụ của bộ phận Lễ tân là:", "options": ["A. Check in → Đón khách → Lưu trú → Thanh toán → Check out", "B. Reservation → Check in → Chuẩn bị hồ sơ → Đón khách → Lưu trú", "C. Khách đặt phòng → Reservation → Chuẩn bị hồ sơ → Đón khách → Check in → Lưu trú → Check out → Thanh toán", "D. Đón khách → Khách đặt phòng → Check in → Thanh toán → Check out"], "ans": 2}, {"q": "Câu 346: Khách chờ nhận phòng vì phòng chưa sẵn sàng. Front Office nên xử lý thế nào?", "options": ["A. Cho khách vào phòng chưa dọn", "B. Yêu cầu khách quay lại vào ngày mai", "C. Im lặng và để khách tự chờ", "D. Xin lỗi, thông báo thời gian dự kiến, mời khách dùng nước, gửi hành lý và theo dõi với Buồng phòng"], "ans": 3}, {"q": "Câu 347: Khách báo máy lạnh hỏng lúc 22 giờ. Quy trình xử lý 15 phút đầu hợp lý nhất là:", "options": ["A. Đề nghị khách mở cửa sổ cho mát", "B. Hứa giảm giá toàn bộ tiền phòng", "C. Hẹn sáng hôm sau Kỹ thuật lên kiểm tra", "D. Lễ tân xin lỗi, ghi nhận, báo Kỹ thuật trực ca kiểm tra ngay, cập nhật thời gian dự kiến cho khách; nếu không sửa được, kiểm tra phòng trống để đổi phòng cùng Buồng phòng"], "ans": 3}, {"q": "Câu 348: Quản lý PMS, mạng, camera, hệ thống khóa cửa là chức năng của bộ phận nào?", "options": ["A. Lễ tân", "B. Công nghệ thông tin (IT)", "C. An ninh", "D. Kỹ thuật"], "ans": 1}, {"q": "Câu 349: Người đứng đầu bộ phận Buồng phòng là:", "options": ["A. Floor Supervisor", "B. Front Office Manager", "C. Executive Housekeeper", "D. Room Attendant"], "ans": 2}, {"q": "Câu 350: Vai trò của bộ phận Buồng phòng là gì?", "options": ["A. Bán phòng và quản lý doanh thu", "B. Đón tiếp khách và làm thủ tục nhận phòng", "C. Đáp ứng nhu cầu ăn uống và tổ chức sự kiện", "D. Đảm bảo phòng nghỉ và khu vực công cộng luôn sạch sẽ, an toàn, đạt tiêu chuẩn"], "ans": 3}, {"q": "Câu 351: Theo Bài tập thực hành Chương 4, người học xây dựng quy trình phối hợp liên phòng ban cho sự kiện cưới bao nhiêu khách?", "options": ["A. 1.000 khách", "B. 120 khách", "C. 200 khách", "D. 500 khách"], "ans": 3}, {"q": "Câu 352: Trong quy trình phục vụ của bộ phận Lễ tân, bước cuối cùng là gì?", "options": ["A. Lưu trú", "B. Check out", "C. Thanh toán", "D. Đón khách"], "ans": 2}, {"q": "Câu 353: Lễ tân thường xuyên quá tải giờ cao điểm, nhân viên mới chưa thành thạo PMS. Bộ phận nào cần phối hợp với Front Office Manager để giải quyết căn cơ?", "options": ["A. Phòng Mua hàng và Bếp", "B. Sales & Marketing và Tài chính", "C. Phòng Nhân sự (bố trí, đào tạo) và IT (hướng dẫn, hỗ trợ PMS)", "D. Bộ phận An ninh và Kỹ thuật"], "ans": 2}, {"q": "Câu 354: Người chịu trách nhiệm cao nhất trong hoạt động khách sạn là:", "options": ["A. Tổng Giám đốc (General Manager)", "B. Front Office Manager", "C. Director of Sales", "D. Executive Housekeeper"], "ans": 0}, {"q": "Câu 355: Tình huống 1 Chương 4: khách đến nhận phòng lúc 14 giờ nhưng phòng chưa vệ sinh xong. Bộ phận Housekeeping cần ưu tiên việc gì?", "options": ["A. Để khách tự dọn phòng", "B. Tiếp tục làm theo thứ tự cũ", "C. Chuyển việc cho ca sau", "D. Ưu tiên làm ngay phòng của khách đang chờ và báo lại Lễ tân khi phòng sẵn sàng"], "ans": 3}, {"q": "Câu 356: Chỉ tiêu “khách quay lại” dùng để đánh giá hiệu quả của bộ phận nào theo Chương 4?", "options": ["A. Kỹ thuật", "B. Sales & Marketing", "C. Mua hàng", "D. Nhân sự"], "ans": 1}, {"q": "Câu 357: Thứ bậc nào sau đây sắp xếp đúng cơ cấu bộ phận Bếp từ cao xuống thấp?", "options": ["A. Sous Chef → Executive Chef → Commis → Chef de Partie", "B. Commis → Demi Chef → Chef de Partie → Sous Chef → Executive Chef", "C. Executive Chef → Sous Chef → Chef de Partie → Demi Chef → Commis", "D. Chef de Partie → Executive Chef → Sous Chef → Commis"], "ans": 2}, {"q": "Câu 358: Chuỗi phối hợp từ Sales đến Finance khi khách đặt phòng thể hiện điều gì?", "options": ["A. Chỉ bộ phận Lễ tân chịu trách nhiệm", "B. Khách phải tự liên hệ từng bộ phận", "C. Mỗi bộ phận làm việc độc lập, không liên quan", "D. Sự phối hợp liên phòng ban để mang đến dịch vụ đồng bộ và chất lượng"], "ans": 3}, {"q": "Câu 359: OTA, Digital Marketing, CRM là chức năng của bộ phận nào?", "options": ["A. Bộ phận An ninh", "B. Phòng Tài chính", "C. Phòng Nhân sự", "D. Sales & Marketing"], "ans": 3}, {"q": "Câu 360: Khi tổ chức tiệc cưới 500 khách, phối hợp liên phòng ban hợp lý nhất là:", "options": ["A. Không cần An ninh vì là tiệc riêng", "B. Lễ tân phụ trách nấu ăn và trang trí", "C. Chỉ bộ phận Bếp chịu trách nhiệm toàn bộ", "D. Sales tiếp nhận yêu cầu; F&B/Banquet lập kế hoạch, Bếp chuẩn bị món, Purchasing/Kho cung ứng nguyên liệu; Kỹ thuật lo điện, âm thanh; An ninh kiểm soát ra vào; HK vệ sinh khu vực; Tài chính lập hóa đơn"], "ans": 3}, {"q": "Câu 361: Linen Attendant trong bộ phận Buồng phòng phụ trách công việc gì?", "options": ["A. Quản lý, cấp phát đồ vải", "B. Cắm hoa, trang trí", "C. Vệ sinh sảnh và hành lang", "D. Kiểm tra phòng theo tầng"], "ans": 0}, {"q": "Câu 362: Theo Chương 4, nhóm chỉ tiêu nào dùng để đánh giá bộ phận Lễ tân?", "options": ["A. Thời gian làm phòng, điểm vệ sinh, tỷ lệ Lost & Found", "B. Thời gian Check-in/Check-out, điểm hài lòng, tỷ lệ Upselling, tỷ lệ phản hồi tích cực", "C. Food Cost %, Labor Cost %, Table Turnover", "D. Occupancy, ADR, RevPAR, khách quay lại"], "ans": 1}, {"q": "Câu 363: Vị trí phụ trách vệ sinh khu vực công cộng trong bộ phận Buồng phòng là:", "options": ["A. Room Attendant", "B. Public Area Attendant", "C. Florist", "D. Linen Attendant"], "ans": 1}, {"q": "Câu 364: Theo Chương 4, KPI của bộ phận Buồng phòng gồm những chỉ tiêu nào?", "options": ["A. Occupancy, ADR, RevPAR, doanh thu", "B. Thời gian làm phòng, điểm đánh giá vệ sinh, tỷ lệ Lost & Found, tỷ lệ phòng sạch đúng giờ", "C. Food Cost %, Beverage Cost %, Table Turnover", "D. Thời gian Check-in, tỷ lệ Upselling, điểm hài lòng"], "ans": 1}, {"q": "Câu 365: Theo Chương 4, Tổng Giám đốc trực tiếp tuyển dụng nhân sự ở cấp nào?", "options": ["A. Nhân sự cấp quản lý", "B. Chỉ nhân viên bếp", "C. Toàn bộ nhân viên thời vụ", "D. Chỉ nhân viên lễ tân"], "ans": 0}, {"q": "Câu 366: Kiểm soát ra vào và xử lý khẩn cấp là chức năng của bộ phận nào?", "options": ["A. Lễ tân", "B. An ninh", "C. Kỹ thuật", "D. Nhân sự"], "ans": 1}, {"q": "Câu 367: Chức năng nào sau đây thuộc bộ phận F&B theo Chương 4?", "options": ["A. Coffee Lounge", "B. Giặt là", "C. Đấu thầu", "D. Kiểm toán"], "ans": 0}, {"q": "Câu 368: Theo mục tiêu Chương 4, kỹ năng nào người học cần đạt được?", "options": ["A. Đọc và xây dựng sơ đồ tổ chức khách sạn, phân tích quy trình phục vụ liên phòng ban", "B. Lập báo cáo kiểm toán", "C. Lập trình phần mềm PMS", "D. Pha chế và trang trí đồ uống"], "ans": 0}, {"q": "Câu 369: Đoàn 120 khách đến sớm hơn lịch trình 2 giờ. Phân công phù hợp nhất là:", "options": ["A. FO đón tiếp, phân phòng sẵn sàng trước và giữ hành lý; HK ưu tiên làm phòng của đoàn; F&B phục vụ nước/ăn nhẹ tại sảnh; Engineering kiểm tra thiết bị các phòng ưu tiên", "B. FO yêu cầu đoàn quay lại đúng giờ; các bộ phận giữ nguyên kế hoạch", "C. HK cho đoàn vào các phòng chưa dọn; F&B tạm ngưng phục vụ", "D. Chỉ FO xử lý, các bộ phận khác không cần tham gia"], "ans": 0}, {"q": "Câu 370: Theo Chương 4, một phòng đạt chuẩn phải đảm bảo yêu cầu nào?", "options": ["A. Rộng nhất khách sạn, giá cao nhất", "B. Có bếp, máy giặt và tủ lạnh lớn", "C. Sạch, thơm, đầy đủ amenities, không hỏng thiết bị, đúng tiêu chuẩn thương hiệu, an toàn", "D. Có view biển và ban công riêng"], "ans": 2}, {"q": "Câu 371: Phòng sạch, thơm nhưng vòi sen bị rò nước. Theo tiêu chuẩn phòng ở Chương 4, phòng này:", "options": ["A. Đạt chuẩn vì đã sạch và thơm", "B. Chỉ cần ghi chú cho khách tự xử lý", "C. Đạt chuẩn nếu khách không phát hiện", "D. Chưa đạt chuẩn vì có thiết bị hỏng, cần báo Kỹ thuật xử lý trước khi bán"], "ans": 3}, {"q": "Câu 372: Trong cơ cấu bộ phận F&B ở Chương 4, vị trí nào trực tiếp đón khách và sắp chỗ?", "options": ["A. Banquet Manager", "B. Hostess", "C. Bartender", "D. Bar Manager"], "ans": 1}, {"q": "Câu 373: Revenue Manager và Reservation Manager thuộc bộ phận nào theo Chương 4?", "options": ["A. Sales & Marketing", "B. Tài chính", "C. Lễ tân", "D. Công nghệ thông tin"], "ans": 0}, {"q": "Câu 374: KPI nào sau đây dùng để đánh giá bộ phận Buồng phòng?", "options": ["A. Thời gian Check-in", "B. Tỷ lệ phòng sạch đúng giờ", "C. RevPAR", "D. Tỷ lệ Upselling"], "ans": 1}, {"q": "Câu 375: Chức năng nào sau đây thuộc bộ phận Bếp (Kitchen)?", "options": ["A. Giới thiệu thực đơn và nhận order", "B. Kiểm soát ra vào khách sạn", "C. Bán hội nghị và quản lý OTA", "D. Chuẩn bị thực phẩm và chế biến món ăn"], "ans": 3}, {"q": "Câu 376: Vai trò của bộ phận Nhà hàng (Food & Beverage) trong khách sạn là:", "options": ["A. Đáp ứng nhu cầu ăn uống và tổ chức sự kiện", "B. Bán phòng và quản lý kênh OTA", "C. Đảm bảo vệ sinh phòng nghỉ", "D. Quản lý hệ thống PMS"], "ans": 0}, {"q": "Câu 377: Thứ tự đúng trong quy trình phục vụ của bộ phận F&B theo Chương 4 là:", "options": ["A. Giới thiệu thực đơn → Đón khách → Sắp chỗ → Phục vụ → Nhận order", "B. Đón khách → Sắp chỗ → Giới thiệu thực đơn → Nhận order → Phục vụ → Thanh toán → Tiễn khách", "C. Sắp chỗ → Đón khách → Nhận order → Giới thiệu thực đơn → Thanh toán → Phục vụ", "D. Đón khách → Nhận order → Sắp chỗ → Phục vụ → Tiễn khách → Thanh toán"], "ans": 1}, {"q": "Câu 378: Theo Chương 4, khách sạn được xem là gì?", "options": ["A. Một cơ sở chỉ cung cấp phòng ngủ", "B. Một hệ thống dịch vụ tổng hợp, trong đó các bộ phận phối hợp chặt chẽ", "C. Một đơn vị sản xuất hàng hóa độc lập", "D. Một tập hợp các bộ phận hoạt động riêng lẻ"], "ans": 1}, {"q": "Câu 379: Tình huống 2 Chương 4: khách phản ánh máy lạnh không hoạt động lúc mấy giờ?", "options": ["A. 7 giờ", "B. 12 giờ", "C. 22 giờ", "D. 14 giờ"], "ans": 2}, {"q": "Câu 380: Khi thảo luận tác động của AI và chuyển đổi số đến từng bộ phận, nhận định nào hợp lý nhất?", "options": ["A. AI sẽ thay thế toàn bộ nhân viên ở mọi bộ phận", "B. Chuyển đổi số không ảnh hưởng đến hoạt động khách sạn", "C. Chỉ bộ phận IT chịu ảnh hưởng của chuyển đổi số", "D. FO dùng check-in trực tuyến/chatbot; HK dùng phần mềm cập nhật phòng; Sales dùng AI dự báo giá; Kỹ thuật dùng IoT giám sát thiết bị; con người vẫn giữ vai trò kiểm soát và chăm sóc khách"], "ans": 3}, {"q": "Câu 381: Chỉ tiêu nào sau đây dùng để đánh giá bộ phận Lễ tân?", "options": ["A. Tỷ lệ Upselling", "B. Tỷ lệ Lost & Found", "C. Food Cost %", "D. Thời gian làm phòng"], "ans": 0}, {"q": "Câu 382: Bếp phản ánh nguyên liệu nhập về kém chất lượng và giá cao. Bộ phận nào cần phối hợp để đánh giá lại nhà cung cấp?", "options": ["A. Phòng Nhân sự", "B. Bộ phận Lễ tân", "C. Phòng Mua hàng (Purchasing)", "D. Bộ phận An ninh"], "ans": 2}, {"q": "Câu 383: Vị trí nào sau đây thuộc cơ cấu nhân sự bộ phận Lễ tân?", "options": ["A. Guest Relation Officer", "B. Revenue Manager", "C. Sous Chef", "D. Linen Attendant"], "ans": 0}, {"q": "Câu 384: Vị trí nào sau đây thuộc cơ cấu bộ phận Bếp?", "options": ["A. Demi Chef", "B. Hostess", "C. Bellman", "D. Captain"], "ans": 0}, {"q": "Câu 385: Hệ thống PMS bị lỗi, lễ tân không thể làm thủ tục check-in. Bộ phận nào cần hỗ trợ khẩn cấp?", "options": ["A. Bộ phận Buồng phòng", "B. Công nghệ thông tin (IT)", "C. Phòng Nhân sự", "D. Phòng Kỹ thuật"], "ans": 1}, {"q": "Câu 386: Theo Chương 4, chức năng của bộ phận Bếp gồm những gì?", "options": ["A. Chuẩn bị thực phẩm, chế biến, kiểm soát chất lượng, kiểm soát vệ sinh, quản lý nguyên liệu", "B. Bán hội nghị, OTA, CRM", "C. Đón khách, sắp chỗ, nhận order, thanh toán", "D. Mua vật tư, đấu thầu, kiểm soát giá"], "ans": 0}, {"q": "Câu 387: Phục vụ một đoàn khách MICE 3 ngày, nhận định phân công nào đúng nhất?", "options": ["A. Sales chốt hợp đồng, Reservation giữ phòng, FO làm thủ tục đoàn, HK chuẩn bị phòng, F&B lo hội trường và tiệc, Kỹ thuật lo âm thanh ánh sáng, An ninh bảo vệ, Tài chính theo dõi công nợ", "B. Chỉ Sales phụ trách toàn bộ từ đầu đến cuối", "C. F&B phụ trách cả phòng nghỉ và thanh toán", "D. Kỹ thuật làm thủ tục check-in cho đoàn"], "ans": 0}, {"q": "Câu 388: Người đứng đầu bộ phận F&B trong khách sạn là:", "options": ["A. Restaurant Manager", "B. Bar Manager", "C. Executive Chef", "D. Director of F&B"], "ans": 3}, {"q": "Câu 389: Thang máy, hồ bơi, máy phát điện, bảo trì định kỳ thuộc chức năng của:", "options": ["A. Phòng Mua hàng", "B. Phòng Kỹ thuật", "C. Bộ phận Buồng phòng", "D. Bộ phận An ninh"], "ans": 1}, {"q": "Câu 390: Vì sao bộ phận Lễ tân được ví như “bộ mặt” của khách sạn?", "options": ["A. Vì là nơi khách tiếp xúc đầu tiên và cuối cùng, tạo ấn tượng về toàn bộ khách sạn", "B. Vì có nhiều nhân viên nhất khách sạn", "C. Vì đặt ở tầng cao nhất của khách sạn", "D. Vì quản lý toàn bộ tài chính khách sạn"], "ans": 0}, {"q": "Câu 391: Nhiệm vụ nào sau đây thuộc Tổng Giám đốc khách sạn?", "options": ["A. Pha chế đồ uống tại quầy bar", "B. Làm vệ sinh khu vực công cộng", "C. Làm thủ tục nhận phòng cho khách", "D. Xây dựng chiến lược kinh doanh và văn hóa doanh nghiệp"], "ans": 3}, {"q": "Câu 392: Lựa chọn nhà cung cấp, đấu thầu, kiểm soát giá là chức năng của:", "options": ["A. Bộ phận Bếp", "B. Sales & Marketing", "C. Phòng Tài chính", "D. Phòng Mua hàng (Purchasing)"], "ans": 3}, {"q": "Câu 393: “Điện toán đám mây” trong tiếng Anh là:", "options": ["A. Big Data", "B. Cloud Computing", "C. Internet of Things", "D. Artificial Intelligence"], "ans": 1}, {"q": "Câu 394: Lợi ích kép của việc khách sạn tiết kiệm điện, nước và dùng năng lượng tái tạo là gì?", "options": ["A. Giảm chi phí vận hành và giảm tác động tiêu cực đến môi trường", "B. Tăng chi phí nhưng tăng giá phòng", "C. Không có lợi ích nào rõ ràng", "D. Chỉ có lợi cho môi trường, không có lợi kinh tế"], "ans": 0}, {"q": "Câu 395: Cloud Computing cho phép khách sạn thực hiện việc gì?", "options": ["A. Lưu trữ, sao lưu dữ liệu và đồng bộ thông tin giữa các chi nhánh", "B. Pha chế đồ uống tự động", "C. Kiểm soát ra vào bằng bảo vệ", "D. Cảm biến nhiệt độ trong phòng"], "ans": 0}, {"q": "Câu 396: Theo Chương 5, nhóm năng lực ngoại ngữ cần thiết gồm những gì?", "options": ["A. Chỉ cần biết tiếng mẹ đẻ", "B. Chỉ dịch thuật văn bản pháp lý", "C. Tiếng Anh chuyên ngành và kỹ năng giao tiếp với khách quốc tế", "D. Chỉ đọc hiểu tài liệu tiếng Anh"], "ans": 2}, {"q": "Câu 397: AI có thể “gợi ý kế hoạch học tập” cho nhân viên khách sạn dựa trên cơ sở nào?", "options": ["A. Vị trí nhà ở của nhân viên", "B. Số ngày nghỉ phép của nhân viên", "C. Sở thích ăn uống của nhân viên", "D. Kết quả đánh giá năng lực và nhu cầu phát triển của từng nhân viên"], "ans": 3}, {"q": "Câu 398: AI trong Revenue Management đề xuất những gì?", "options": ["A. Thực đơn mới cho nhà hàng", "B. Giá phòng tối ưu, chính sách khuyến mãi, chiến lược bán phòng", "C. Bài giảng đào tạo nhân viên", "D. Lịch trực của bảo vệ"], "ans": 1}, {"q": "Câu 399: Khách hỏi chatbot: “Tôi muốn đặt phòng hướng biển cho gia đình 4 người.” Theo ví dụ Chương 5, AI có thể làm gì?", "options": ["A. Chỉ trả lời “Vui lòng gọi điện cho lễ tân”", "B. Từ chối vì yêu cầu quá phức tạp", "C. Kiểm tra phòng trống, báo giá, gợi ý gói ưu đãi và hoàn tất đặt phòng", "D. Chuyển yêu cầu cho bộ phận Kỹ thuật"], "ans": 2}, {"q": "Câu 400: AI trong Revenue Management phân tích những dữ liệu nào?", "options": ["A. Số lượng cây xanh trong khuôn viên", "B. Công thức món ăn của bếp", "C. Công suất phòng, giá thị trường, nhu cầu theo mùa, hành vi khách", "D. Lịch làm việc của nhân viên buồng phòng"], "ans": 2}, {"q": "Câu 401: Bài 1 (ứng dụng AI) Chương 5 yêu cầu người học dùng AI để làm những việc nào?", "options": ["A. Sửa chữa điều hòa, thay bóng đèn", "B. Pha chế cocktail, thiết kế menu", "C. Lập báo cáo tài chính, kiểm toán", "D. Soạn thư xác nhận đặt phòng, viết nội dung quảng bá, thiết kế lịch trình 3 ngày 2 đêm, tạo kịch bản xử lý phàn nàn"], "ans": 3}, {"q": "Câu 402: Đề xuất giải pháp phát triển bền vững cho một khách sạn ven biển, phương án phù hợp nhất là:", "options": ["A. Xây thêm công trình lấn ra bãi biển", "B. Cung cấp chai nhựa miễn phí không giới hạn", "C. Dùng điện mặt trời, giảm nhựa dùng một lần, phân loại rác, tiết kiệm nước, mua thực phẩm địa phương, tham gia bảo vệ bãi biển cùng cộng đồng", "D. Xả nước thải trực tiếp ra biển để giảm chi phí"], "ans": 2}, {"q": "Câu 403: Nhận định nào đánh giá đúng nhất lợi ích và thách thức của mô hình khách sạn thông minh?", "options": ["A. Lợi ích: tiết kiệm thời gian, giảm chi phí vận hành, tăng cạnh tranh; thách thức: chi phí đầu tư, bảo mật dữ liệu, đào tạo nhân sự và duy trì yếu tố con người", "B. Chỉ có lợi ích, không có thách thức nào", "C. Lợi ích duy nhất là tăng giá phòng", "D. Chỉ có thách thức, không có lợi ích"], "ans": 0}, {"q": "Câu 404: Theo Chương 5, nhóm xu hướng nào là xu hướng toàn cầu của ngành khách sạn?", "options": ["A. Smart Hotel, Personalized Service, chuyển đổi số toàn diện, du lịch bền vững, Contactless, Data-driven, AI trong vận hành", "B. Tăng xây dựng, tăng khai thác tài nguyên, giảm công nghệ", "C. Khách sạn thủ công, tiền mặt, đặt phòng qua thư", "D. Chỉ phát triển khách sạn giá rẻ, không dịch vụ"], "ans": 0}, {"q": "Câu 405: AI hỗ trợ “dịch ngôn ngữ” trong chăm sóc khách hàng giúp ích gì cho khách sạn?", "options": ["A. Giao tiếp thuận lợi với khách quốc tế đa ngôn ngữ, giảm rào cản ngôn ngữ", "B. Chỉ dùng cho khách nội địa", "C. Thay thế hoàn toàn nhu cầu học ngoại ngữ của nhân viên", "D. Tăng chi phí vận hành"], "ans": 0}, {"q": "Câu 406: Theo Chương 5, người học cần phát triển những nhóm năng lực nào trong kỷ nguyên số?", "options": ["A. Kỹ năng kế toán, kiểm toán, thuế", "B. Kỹ năng chạy bộ, bơi lội, võ thuật", "C. Kiến thức chuyên môn, kỹ năng số, kỹ năng mềm, ngoại ngữ", "D. Kỹ năng xây dựng, cơ khí, điện tử"], "ans": 2}, {"q": "Câu 407: Nhân viên nhận tiền boa để ưu tiên phục vụ một khách trước những khách đang chờ. Hành vi này vi phạm yêu cầu nào?", "options": ["A. Bảo mật thông tin", "B. Kỹ năng số", "C. Không phân biệt đối xử và tuân thủ quy trình", "D. Sẵn sàng hỗ trợ đồng nghiệp"], "ans": 2}, {"q": "Câu 408: Tình huống 2 Chương 5: khách sạn muốn giảm bao nhiêu % chi phí điện năng trong một năm?", "options": ["A. 30%", "B. 10%", "C. 50%", "D. 20%"], "ans": 3}, {"q": "Câu 409: Theo Chương 5, phát triển bền vững là gì?", "options": ["A. Chỉ trồng thêm cây xanh trong khuôn viên", "B. Phát triển kinh doanh tối đa lợi nhuận bất kể môi trường", "C. Chỉ giảm số lượng nhân viên", "D. Phát triển kinh doanh gắn với bảo vệ môi trường, sử dụng hiệu quả tài nguyên và mang lại lợi ích cho cộng đồng"], "ans": 3}, {"q": "Câu 410: Theo Chương 5, IoT có thể được ứng dụng để quản lý những khu vực/hệ thống nào?", "options": ["A. Nội dung quảng cáo trực tuyến", "B. Bãi xe, hồ bơi, tiêu thụ điện nước", "C. Chương trình khách hàng thân thiết", "D. Lương thưởng nhân viên"], "ans": 1}, {"q": "Câu 411: “Data-driven Management” có nghĩa là gì?", "options": ["A. Quản trị theo cảm tính", "B. Quản trị không cần báo cáo", "C. Quản trị dựa trên dữ liệu", "D. Quản trị dựa trên kinh nghiệm cá nhân"], "ans": 2}, {"q": "Câu 412: Big Data giúp doanh nghiệp khách sạn làm gì?", "options": ["A. Phân tích hành vi khách hàng và dự báo xu hướng đặt phòng", "B. Làm vệ sinh phòng tự động", "C. Điều khiển khóa cửa thông minh", "D. Đồng bộ dữ liệu giữa các chi nhánh qua Internet"], "ans": 0}, {"q": "Câu 413: Một nhân viên giỏi nghiệp vụ, thành thạo PMS nhưng thường xung đột với đồng nghiệp và khó trình bày ý kiến. Nhân viên này cần cải thiện nhóm năng lực nào?", "options": ["A. Ngoại ngữ", "B. Kỹ năng số", "C. Kiến thức chuyên môn", "D. Kỹ năng mềm (giao tiếp, làm việc nhóm, thuyết trình)"], "ans": 3}, {"q": "Câu 414: Chủ đề Bài 3 (thuyết trình) Chương 5 là gì?", "options": ["A. Lịch sử phát triển ngành khách sạn Việt Nam", "B. Khách sạn năm 2035 sẽ thay đổi như thế nào dưới tác động của AI và chuyển đổi số", "C. Thiết kế menu nhà hàng chay", "D. Quy trình check-in tại quầy lễ tân"], "ans": 1}, {"q": "Câu 415: Lễ tân phát hiện mình tính nhầm hóa đơn có lợi cho khách sạn sau khi khách đã thanh toán. Theo đạo đức nghề nghiệp, cách làm đúng là:", "options": ["A. Chia khoản chênh lệch cho đồng nghiệp", "B. Báo cấp trên, liên hệ khách để điều chỉnh và hoàn lại khoản chênh lệch theo quy trình", "C. Giữ im lặng vì khách không phát hiện", "D. Xóa dữ liệu hóa đơn để tránh bị phát hiện"], "ans": 1}, {"q": "Câu 416: Xu hướng nào sau đây là xu hướng toàn cầu nổi bật của ngành khách sạn?", "options": ["A. Giảm ứng dụng công nghệ", "B. Không tiếp xúc (Contactless Service)", "C. Thanh toán chỉ bằng tiền mặt", "D. Đặt phòng bằng thư tay"], "ans": 1}, {"q": "Câu 417: Giải pháp nào sau đây thuộc phát triển bền vững trong khách sạn?", "options": ["A. Sử dụng năng lượng tái tạo và mua sắm xanh", "B. Bỏ phân loại rác", "C. Tăng sử dụng nhựa dùng một lần", "D. Bật điều hòa liên tục ở mọi khu vực"], "ans": 0}, {"q": "Câu 418: Theo Chương 5, ngành khách sạn đang chuyển từ mô hình truyền thống sang mô hình nào?", "options": ["A. Dịch vụ thủ công, hạn chế công nghệ", "B. Dịch vụ chỉ dành cho khách quốc tế", "C. Dịch vụ thông minh, lấy khách hàng làm trung tâm, ứng dụng mạnh công nghệ số", "D. Dịch vụ đại trà, giá rẻ, không cá nhân hóa"], "ans": 2}, {"q": "Câu 419: Ứng dụng nào sau đây thuộc AI trong Marketing?", "options": ["A. Điều hòa nhiệt độ tự động", "B. Thiết kế nội dung quảng cáo và gửi email marketing", "C. Kiểm tra phòng trống và hoàn tất đặt phòng", "D. Mô phỏng tình huống phục vụ khách"], "ans": 1}, {"q": "Câu 420: Lợi ích của khách sạn thông minh đối với doanh nghiệp là gì?", "options": ["A. Trải nghiệm hiện đại cho khách", "B. Giảm chi phí vận hành, tăng năng suất, nâng cao hiệu quả quản lý, tăng cạnh tranh", "C. Tăng tính thuận tiện khi đặt phòng của khách", "D. Tiết kiệm thời gian chờ của khách"], "ans": 1}, {"q": "Câu 421: Ứng dụng nào sau đây thuộc AI trong chăm sóc khách hàng?", "options": ["A. Tuyển dụng nhân sự cấp quản lý", "B. Kiểm toán báo cáo tài chính", "C. Bảo trì thang máy định kỳ", "D. Trả lời câu hỏi tự động và hỗ trợ khách 24/7"], "ans": 3}, {"q": "Câu 422: Theo Bài 3 (thuyết trình) Chương 5, mỗi nhóm có bao nhiêu thời gian và bao nhiêu thành viên?", "options": ["A. 30 phút; nhóm 8–10 người", "B. 10 phút; nhóm 2–3 người", "C. 5 phút; cá nhân", "D. 15 phút; nhóm 4–5 người"], "ans": 3}, {"q": "Câu 423: Khách rời phòng, cảm biến tự động tắt đèn và điều chỉnh điều hòa. Đây là ứng dụng của công nghệ nào?", "options": ["A. Cloud Computing", "B. Chatbot AI", "C. IoT (Internet vạn vật)", "D. Big Data"], "ans": 2}, {"q": "Câu 424: Theo Chương 5, nhóm kỹ năng mềm gồm những kỹ năng nào?", "options": ["A. Tin học văn phòng, PMS, POS, phân tích dữ liệu", "B. Giao tiếp, làm việc nhóm, giải quyết vấn đề, tư duy phản biện, quản lý thời gian, thuyết trình", "C. Tiếng Anh chuyên ngành", "D. Nghiệp vụ lễ tân, buồng, nhà hàng"], "ans": 1}, {"q": "Câu 425: Nhân viên lễ tân được người lạ hỏi số phòng của một khách đang lưu trú. Theo đạo đức nghề nghiệp, nhân viên nên:", "options": ["A. Ghi số phòng ra giấy đưa cho người lạ", "B. Không cung cấp số phòng; có thể đề nghị gọi điện nối máy hoặc nhắn lại theo quy trình bảo mật", "C. Dẫn người lạ lên tận phòng khách", "D. Cung cấp ngay vì người lạ nói là người quen"], "ans": 1}, {"q": "Câu 426: Big Data hỗ trợ xây dựng chương trình khách hàng thân thiết bằng cách nào?", "options": ["A. Phân tích dữ liệu lưu trú, chi tiêu, sở thích để thiết kế ưu đãi phù hợp từng nhóm khách", "B. Tăng giá cho khách quay lại", "C. Lắp cảm biến trong phòng khách", "D. Thay đổi chìa khóa cơ sang thẻ từ"], "ans": 0}, {"q": "Câu 427: Đề án “Khách sạn thông minh” (Bài 2 Chương 5) cần bao gồm những nội dung nào?", "options": ["A. Chỉ bảng giá phòng", "B. Chỉ danh sách nhân viên", "C. Mô hình hoạt động, công nghệ áp dụng, chi phí đầu tư, lợi ích kinh tế, tác động đến trải nghiệm khách", "D. Chỉ bản vẽ kiến trúc khách sạn"], "ans": 2}, {"q": "Câu 428: Một chuỗi khách sạn có 5 chi nhánh cần quản lý từ xa và chia sẻ thông tin khách nhanh chóng. Công nghệ phù hợp nhất là:", "options": ["A. Cloud Computing", "B. IoT cảm biến nhiệt độ", "C. Khóa cửa cơ", "D. Sổ ghi chép tay"], "ans": 0}, {"q": "Câu 429: Nội dung nào sau đây là xu hướng đã được nhiều khách sạn tại Việt Nam triển khai?", "options": ["A. Đặt phòng bằng fax", "B. Ghi sổ đăng ký khách bằng tay hoàn toàn", "C. Chỉ nhận thanh toán tiền mặt", "D. Chìa khóa phòng điện tử và check-in trực tuyến"], "ans": 3}, {"q": "Câu 430: Chatbot trả lời sai giờ mở cửa nhà hàng, khách phàn nàn. Phương án cải thiện đầy đủ nhất là:", "options": ["A. Tắt hẳn chatbot và không dùng AI nữa", "B. Rà soát, cập nhật cơ sở dữ liệu; thiết lập quy trình cập nhật định kỳ; chuyển nhân viên khi chatbot không chắc chắn; xin lỗi và hỗ trợ khách ngay", "C. Giữ nguyên vì lỗi do khách hiểu nhầm", "D. Thay chatbot khác nhưng không cập nhật dữ liệu"], "ans": 1}, {"q": "Câu 431: Theo Chương 5, nhóm giải pháp phát triển bền vững trong khách sạn gồm:", "options": ["A. Tuyển dụng, đào tạo, tiền lương", "B. Giảm rác nhựa, tiết kiệm điện nước, năng lượng tái tạo, phân loại rác, hạn chế thực phẩm dư thừa, mua sắm xanh", "C. Lưu trữ, đồng bộ, sao lưu dữ liệu", "D. Check-in QR, khóa thông minh, chatbot, thanh toán không tiền mặt"], "ans": 1}, {"q": "Câu 432: Điểm khác biệt cốt lõi giữa khách sạn thông minh và khách sạn truyền thống là gì?", "options": ["A. Khách sạn thông minh chỉ nhận khách quốc tế", "B. Khách sạn thông minh không cần nhân viên", "C. Khách sạn thông minh luôn có nhiều phòng hơn", "D. Ứng dụng công nghệ số để tự động hóa quy trình, tối ưu nguồn lực và nâng cao trải nghiệm"], "ans": 3}, {"q": "Câu 433: AI phân tích hành vi khách hàng trong Marketing giúp khách sạn điều gì?", "options": ["A. Xác định nhóm khách mục tiêu, cá nhân hóa nội dung và chiến dịch truyền thông", "B. Tuyển dụng nhân viên mới", "C. Sao lưu dữ liệu giữa chi nhánh", "D. Điều khiển khóa cửa và điều hòa"], "ans": 0}, {"q": "Câu 434: Theo Chương 5, nhóm năng lực “kiến thức chuyên môn” gồm những nội dung nào?", "options": ["A. Tin học văn phòng, PMS, POS", "B. Giao tiếp, làm việc nhóm, thuyết trình", "C. Tiếng Anh chuyên ngành", "D. Nghiệp vụ lễ tân, buồng, nhà hàng và quản trị khách sạn"], "ans": 3}, {"q": "Câu 435: Khách phản ánh chatbot trả lời sai giờ phục vụ nhà hàng. Nguyên nhân có khả năng nhất là gì?", "options": ["A. Dữ liệu cung cấp cho chatbot chưa được cập nhật hoặc cấu hình chưa chính xác", "B. Chatbot luôn đúng nên khách nhầm", "C. Khách hỏi sai cách nên chatbot không hiểu", "D. Nhà hàng không có giờ phục vụ cố định"], "ans": 0}, {"q": "Câu 436: Để đề xuất giá phòng tối ưu, AI trong Revenue Management phân tích những dữ liệu nào?", "options": ["A. Công suất phòng, giá thị trường, nhu cầu theo mùa và hành vi khách hàng", "B. Số lượng cây xanh trong khuôn viên", "C. Số lượng nhân viên và lương thưởng", "D. Màu sơn và nội thất phòng"], "ans": 0}, {"q": "Câu 437: Ứng dụng nào sau đây thuộc AI trong đào tạo nhân viên?", "options": ["A. Đề xuất giá phòng tối ưu", "B. Kiểm tra phòng trống", "C. Gửi email marketing cho khách", "D. Mô phỏng tình huống phục vụ khách và đánh giá năng lực"], "ans": 3}, {"q": "Câu 438: Một khách lưu trú nhiều lần trong năm, luôn chọn phòng tầng cao, gối mềm và ăn chay. Cách dùng Big Data cá nhân hóa phù hợp nhất là:", "options": ["A. Hỏi lại toàn bộ sở thích mỗi lần khách đến", "B. Lưu hồ sơ sở thích, tự động chuẩn bị phòng tầng cao, gối mềm, gợi ý thực đơn chay và gửi ưu đãi vào thời điểm khách thường quay lại", "C. Chia sẻ dữ liệu khách cho đối tác quảng cáo", "D. Gửi cùng một email quảng cáo cho tất cả khách"], "ans": 1}, {"q": "Câu 439: Theo mục tiêu Chương 5, người học cần có thái độ nào?", "options": ["A. Chia sẻ dữ liệu khách hàng để quảng cáo", "B. Chỉ quan tâm đến lợi nhuận ngắn hạn", "C. Hạn chế sử dụng công nghệ mới", "D. Chủ động học công nghệ mới, đổi mới sáng tạo, tuân thủ đạo đức và bảo mật thông tin khách hàng"], "ans": 3}, {"q": "Câu 440: Vai trò của nhân viên trong việc hỗ trợ AI (chatbot) tại khách sạn là gì?", "options": ["A. Cập nhật dữ liệu, giám sát câu trả lời, xử lý các trường hợp chatbot không giải quyết được", "B. Không cần can thiệp vì AI tự học hoàn toàn", "C. Chỉ đọc lại câu trả lời của chatbot", "D. Tắt chatbot khi khách phàn nàn"], "ans": 0}];
+
+    let currentQuestions = [];
+    let answeredCount = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let wrongQuestions = [];
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function getFilteredData() {
+        const filter = document.getElementById('chapter-filter').value;
+        if (filter === 'ch4') return RAW_DATA.slice(0, 56);
+        if (filter === 'ch5') return RAW_DATA.slice(56);
+        return RAW_DATA;
+    }
+
+    function initQuiz(customList = null) {
+        const base = customList || shuffleArray(getFilteredData());
+        currentQuestions = base;
+        answeredCount = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        wrongQuestions = [];
+
+        document.getElementById('summary-banner').classList.remove('show');
+        document.getElementById('btn-retry-wrong').style.display = 'none';
+        updateStats();
+        renderQuestions();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shuffleAndRestart() {
+        initQuiz(shuffleArray(getFilteredData()));
+    }
+
+    function retryWrong() {
+        if (wrongQuestions.length > 0) {
+            initQuiz(shuffleArray(wrongQuestions));
+        }
+    }
+
+    function updateStats() {
+        const total = currentQuestions.length;
+        document.getElementById('stat-done').textContent = answeredCount;
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-correct').textContent = correctCount;
+        document.getElementById('stat-wrong').textContent = wrongCount;
+
+        const pct = total > 0 ? (answeredCount / total) * 100 : 0;
+        document.getElementById('progress-bar').style.width = pct + '%';
+
+        if (wrongCount > 0) {
+            document.getElementById('btn-retry-wrong').style.display = 'inline-block';
+        }
+
+        if (answeredCount === total && total > 0) {
+            const banner = document.getElementById('summary-banner');
+            const pctScore = Math.round((correctCount / total) * 100);
+            document.getElementById('summary-text').textContent =
+                `Bạn trả lời đúng ${correctCount}/${total} câu (${pctScore}%).`;
+            const bannerRetry = document.getElementById('banner-retry-wrong');
+            bannerRetry.style.display = wrongCount > 0 ? 'inline-block' : 'none';
+            banner.classList.add('show');
+        }
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+
+        currentQuestions.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            const qNumMatch = item.q.match(/^Câu (\d+):/);
+            const qNum = qNumMatch ? parseInt(qNumMatch[1]) : 0;
+            const chapLabel = qNum <= 392 ? 'Chương 4' : 'Chương 5';
+
+            const meta = document.createElement('div');
+            meta.className = 'q-meta';
+            meta.innerHTML = `<span>Câu ${idx + 1}/${currentQuestions.length}</span><span>${chapLabel}</span>`;
+
+            const qText = document.createElement('div');
+            qText.className = 'q-text';
+            qText.textContent = item.q;
+
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options';
+
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+
+            item.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = optText;
+                btn.onclick = () => handleSelect(idx, optIdx, optsDiv, feedback);
+                optsDiv.appendChild(btn);
+            });
+
+            card.appendChild(meta);
+            card.appendChild(qText);
+            card.appendChild(optsDiv);
+            card.appendChild(feedback);
+            container.appendChild(card);
+        });
+    }
+
+    function handleSelect(qIdx, selectedIdx, optsDiv, feedback) {
+        const item = currentQuestions[qIdx];
+        const buttons = optsDiv.querySelectorAll('.option-btn');
+
+        buttons.forEach((btn, i) => {
+            btn.disabled = true;
+            if (i === item.ans) {
+                btn.classList.add('correct');
+            } else if (i === selectedIdx) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        answeredCount++;
+        if (selectedIdx === item.ans) {
+            correctCount++;
+            feedback.textContent = '✓ Chính xác!';
+            feedback.className = 'feedback show is-correct';
+        } else {
+            wrongCount++;
+            wrongQuestions.push(item);
+            feedback.textContent = '✗ Chưa đúng! Đáp án đúng là: ' + item.options[item.ans];
+            feedback.className = 'feedback show is-wrong';
+        }
+
+        updateStats();
+    }
+
+    // Khởi tạo mặc định (tự động trộn câu)
+    initQuiz();
+</script>
+</body>
+</html>
